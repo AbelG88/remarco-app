@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Remarco</title>
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3/dist/umd/supabase.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans">
+<div class="p-4 md:p-8 max-w-5xl mx-auto min-h-screen">
+
+  <!-- Indicadores -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+    <div class="bg-indigo-600 p-6 rounded-2xl text-white shadow-lg">
+      <p class="text-[10px] font-bold uppercase tracking-widest text-indigo-100">Dólar MEP Hoy</p>
+      <p id="mep" class="text-3xl font-black">-</p>
+    </div>
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Inflación últ. mes (INDEC)</p>
+      <p id="ipc" class="text-3xl font-black text-rose-500">-</p>
+    </div>
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm focus-within:ring-2 focus-within:ring-emerald-500">
+      <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Margen global (%)</p>
+      <div class="flex items-center gap-1">
+        <input id="margen" type="number" class="text-3xl font-black text-emerald-500 bg-transparent outline-none w-24">
+        <span class="text-3xl font-black text-emerald-500">%</span>
+      </div>
+    </div>
+  </div>
+
+  <header class="mb-8 flex items-center gap-2">
+    <h1 class="text-2xl font-black tracking-tighter uppercase italic">🛡️ Remarco</h1>
+    <span id="modo" class="px-2 py-1 bg-slate-200 text-[10px] font-bold rounded-md"></span>
+  </header>
+
+  <p id="error" class="hidden mb-4 p-3 rounded-xl bg-rose-100 text-rose-700 text-sm"></p>
+
+  <!-- Formulario -->
+  <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-10">
+    <form id="form" class="flex flex-col md:flex-row gap-4">
+      <input id="nombre" required placeholder="Nombre del producto..."
+        class="flex-1 p-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-500">
+      <input id="costo" required type="number" step="0.01" min="0.01" placeholder="Costo USD"
+        class="w-full md:w-40 p-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-500">
+      <button class="bg-slate-900 text-white px-8 py-3 rounded-xl font-bold hover:bg-slate-800">➕ Agregar</button>
+    </form>
+  </section>
+
+  <!-- Tabla -->
+  <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+    <table class="w-full text-left">
+      <thead>
+        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider">
+          <th class="p-4 text-slate-500">Producto</th>
+          <th class="p-4 text-slate-500 text-right">Costo (USD)</th>
+          <th class="p-4 text-indigo-600 text-right">PVP sugerido (ARS)</th>
+          <th class="p-4 text-slate-500 text-center w-20">Acción</th>
+        </tr>
+      </thead>
+      <tbody id="tabla" class="divide-y divide-slate-100"></tbody>
+    </table>
+  </div>
+
+  <footer class="mt-8 text-center border-t border-slate-200 pt-6">
+    <p class="text-[10px] text-slate-400 uppercase tracking-[0.2em] font-bold">
+      Cálculo: Costo × MEP × (1 + margen) • <span id="fecha"></span>
+    </p>
+  </footer>
+</div>
+
+<script>
+// ============ CONFIG ============
+// Dejalos vacíos para guardar en el navegador (localStorage).
+// Completalos para usar Supabase (misma tabla "products": id, name, cost_base, currency_ref).
+const SUPABASE_URL = '';
+const SUPABASE_ANON_KEY = '';
+// ================================
+
+const $ = (id) => document.getElementById(id);
+const db = SUPABASE_URL && SUPABASE_ANON_KEY
+  ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+let mep = 1250;
+let productos = [];
+
+const fmtARS = (n) => n.toLocaleString('es-AR', { maximumFractionDigits: 0 });
+const margen = () => Number($('margen').value) || 0;
+const sugerido = (costo) => costo * mep * (1 + margen() / 100);
+
+function mostrarError(msg) {
+  $('error').textContent = msg;
+  $('error').classList.toggle('hidden', !msg);
+}
+
+function render() {
+  $('mep').textContent = '$' + mep.toLocaleString('es-AR');
+  $('tabla').innerHTML = productos.length === 0
+    ? '<tr><td colspan="4" class="p-10 text-center text-slate-400 italic">No hay productos cargados aún.</td></tr>'
+    : productos.map((p) => `
+      <tr class="hover:bg-slate-50">
+        <td class="p-4 font-semibold text-slate-700">${esc(p.name)}</td>
+        <td class="p-4 text-right text-slate-500 font-mono">$${Number(p.cost_base).toFixed(2)}</td>
+        <td class="p-4 text-right font-black text-emerald-600 text-lg">$${fmtARS(sugerido(p.cost_base))}</td>
+        <td class="p-4 text-center">
+          <button data-id="${esc(String(p.id))}" class="borrar text-slate-300 hover:text-rose-500 text-xl" title="Eliminar">🗑️</button>
+        </td>
+      </tr>`).join('');
+}
+
+function esc(s) {
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// ---- Cotizaciones ----
+async function cargarDolar() {
+  try {
+    const r = await fetch('https://dolarapi.com/v1/dolares/bolsa');
+    const d = await r.json();
+    if (!r.ok || !d.venta) throw new Error();
+    mep = Number(d.venta);
+  } catch {
+    try {
+      const r = await fetch('https://api.argentinadatos.com/v1/cotizaciones/dolares/bolsa');
+      const d = await r.json();
+      mep = Number(d[d.length - 1].venta);
+    } catch {
+      mostrarError('No se pudo traer el dólar MEP, usando valor de emergencia ($1250).');
+    }
+  }
+  render();
+}
+
+async function cargarIPC() {
+  try {
+    const r = await fetch('https://api.argentinadatos.com/v1/finanzas/indices/inflacion');
+    const d = await r.json();
+    $('ipc').textContent = '+' + d[d.length - 1].valor + '%';
+  } catch {
+    $('ipc').textContent = 'n/d';
+  }
+}
+
+// ---- Productos (Supabase o localStorage) ----
+const store = {
+  async listar() {
+    if (db) {
+      const { data, error } = await db.from('products').select('*');
+      if (error) throw error;
+      return data || [];
+    }
+    return JSON.parse(localStorage.getItem('remarco_products') || '[]');
+  },
+  async agregar(name, cost_base) {
+    if (db) {
+      const { error } = await db.from('products').insert([{ name, cost_base, currency_ref: 'MEP' }]);
+      if (error) throw error;
+      return;
+    }
+    const lista = await this.listar();
+    lista.push({ id: crypto.randomUUID(), name, cost_base, currency_ref: 'MEP' });
+    localStorage.setItem('remarco_products', JSON.stringify(lista));
+  },
+  async borrar(id) {
+    if (db) {
+      const { error } = await db.from('products').delete().eq('id', id);
+      if (error) throw error;
+      return;
+    }
+    const lista = (await this.listar()).filter((p) => String(p.id) !== id);
+    localStorage.setItem('remarco_products', JSON.stringify(lista));
+  },
+};
+
+async function recargar() {
+  try {
+    productos = await store.listar();
+    mostrarError('');
+  } catch (e) {
+    mostrarError('Error con la base de datos: ' + e.message);
+  }
+  render();
+}
+
+// ---- Eventos ----
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const costo = parseFloat($('costo').value);
+  if (!(costo > 0)) return alert('Costo inválido');
+  try {
+    await store.agregar($('nombre').value.trim(), costo);
+    $('form').reset();
+    await recargar();
+  } catch (err) {
+    mostrarError('No se pudo guardar: ' + err.message);
+  }
+});
+
+$('tabla').addEventListener('click', async (e) => {
+  const btn = e.target.closest('.borrar');
+  if (!btn || !confirm('¿Seguro que querés borrar este producto?')) return;
+  try {
+    await store.borrar(btn.dataset.id);
+    await recargar();
+  } catch (err) {
+    mostrarError('No se pudo borrar: ' + err.message);
+  }
+});
+
+$('margen').addEventListener('input', () => {
+  localStorage.setItem('remarco_margen', $('margen').value);
+  render();
+});
+
+// ---- Init ----
+$('margen').value = localStorage.getItem('remarco_margen') ?? 30;
+$('fecha').textContent = new Date().toLocaleDateString('es-AR');
+$('modo').textContent = db ? 'SUPABASE' : 'LOCAL';
+cargarDolar();
+cargarIPC();
+recargar();
+</script>
+</body>
+</html>
