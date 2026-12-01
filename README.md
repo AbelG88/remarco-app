@@ -6,10 +6,12 @@ Calculadora para remarcar precios en Argentina. Cargás el costo de tus producto
 
 ## Qué hace
 
-- Trae el **dólar MEP** del día (DolarAPI). Si no hay conexión, lo escribís a mano.
-- Muestra la **inflación del último mes** (INDEC, vía ArgentinaDatos).
+- Trae **todos los dólares** (MEP, CCL, oficial, blue, mayorista, cripto, tarjeta) de DolarAPI. Elegís cuál usar con un toque, o lo escribís a mano.
+- Muestra **indicadores de referencia** (IPC del último mes, IPC interanual, UVA) de ArgentinaDatos. Son informativos y no vinculantes: no entran en el cálculo.
+- Cada producto puede tener el costo **en dólares, en pesos o en ambos** (suma las dos partes).
+- Podés cargar el **precio actual de venta** y cada producto te dice si **hay que remarcar** (▲), si queda **sin cambio** o si **baja** (▼). "Marcar remarcado" lo deja como precio actual.
 - **Margen** y **redondeo** (a $10, $100 o $1.000) a tu gusto.
-- Precio sugerido = costo × dólar MEP × (1 + margen).
+- Precio sugerido = (costo USD × dólar + costo $) × (1 + margen).
 - **Compartir o copiar la lista** de precios por WhatsApp.
 
 ## Todo queda en tu celu
