@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Remarco
 
-## Getting Started
+Calculadora para remarcar precios en Argentina. Cargás el costo de tus productos en dólares y te muestra el precio sugerido en pesos, con el dólar MEP del día y el margen que elijas.
 
-First, run the development server:
+**Probala:** https://remarco-app.vercel.app
+
+## Qué hace
+
+- Trae el **dólar MEP** del día (DolarAPI, con ArgentinaDatos de respaldo).
+- Muestra la **inflación del último mes** (INDEC, vía ArgentinaDatos).
+- **Margen global** editable (por defecto 30 %).
+- Lista de productos con costo en USD y **precio sugerido en pesos**.
+- Los productos se guardan en Supabase.
+
+## Cómo correrla
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abrí http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Variables de entorno (archivo `.env.local`):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+```
 
-## Learn More
+Necesita una tabla `products` en Supabase.
 
-To learn more about Next.js, take a look at the following resources:
+## Hecha con
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Next.js, React, Tailwind y Supabase. Desplegada en Vercel.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Parte de las apps de [Conurbia](https://apps.conurbia.ar).
