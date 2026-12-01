@@ -4,15 +4,17 @@ Calculadora para remarcar precios en Argentina. Cargás el costo de tus producto
 
 **Probala:** https://abelg88.github.io/remarco-app/
 
-## Qué hace
+## Cómo se usa
 
-- Trae **todos los dólares** (MEP, CCL, oficial, blue, mayorista, cripto, tarjeta) de DolarAPI. Elegís cuál usar con un toque, o lo escribís a mano.
-- Muestra **indicadores de referencia** (IPC del último mes, IPC interanual, UVA) de ArgentinaDatos. Son informativos y no vinculantes: no entran en el cálculo.
-- Cada producto puede tener el costo **en dólares, en pesos o en ambos** (suma las dos partes).
-- Podés cargar el **precio actual de venta** y cada producto te dice si **hay que remarcar** (▲), si queda **sin cambio** o si **baja** (▼). "Marcar remarcado" lo deja como precio actual.
-- **Margen** y **redondeo** (a $10, $100 o $1.000) a tu gusto.
-- Precio sugerido = (costo USD × dólar + costo $) × (1 + margen).
-- **Compartir o copiar la lista** de precios por WhatsApp.
+1. Arriba elegís el **dólar** (tocás y elegís MEP, CCL, oficial, blue, etc., o escribís uno propio), el **margen** y el **redondeo**.
+2. Tocás **+ Agregar** y cargás el producto: nombre, costo (en dólares, en pesos o en ambos) y, si querés, a cuánto lo vendés hoy.
+3. Cada producto muestra su precio sugerido y un cartel: **▲ Remarcar**, **Sin cambio** o **▼ Baja**. Con los filtros ves solo los que hay que remarcar.
+4. Cuando actualizás los precios, **"Ya los remarqué"** guarda los sugeridos como precios actuales.
+5. **Compartís o copiás la lista** por WhatsApp.
+
+Los **indicadores de referencia** (IPC del último mes, interanual, UVA) son solo informativos: no entran en el cálculo.
+
+Precio sugerido = (costo USD × dólar + costo $) × (1 + margen).
 
 ## Todo queda en tu celu
 

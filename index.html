@@ -9,130 +9,203 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#f3f6f2;--card:#fff;--fg:#14221a;--muted:#5b6b60;--line:#dbe3dc;--g:#14532d;--g2:#1f6b3a;--soft:#e6efe7;--warn:#b4471f}
+:root{--bg:#f3f6f2;--card:#fff;--fg:#14221a;--muted:#5b6b60;--line:#dbe3dc;--g:#14532d;--g2:#1f6b3a;--soft:#e6efe7;--warn:#b4471f;--warnbg:#fde7d9;--blue:#1d4f8f;--bluebg:#dfeaf8}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.4}
-.wrap{max-width:720px;margin:0 auto;padding:16px 16px 80px}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 110px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
 h1{margin:0;font-size:26px;letter-spacing:-.02em}
-.sub{margin:2px 0 16px;color:var(--muted);font-size:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
-.top{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.k{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.big{font-size:26px;font-weight:800}
-input,select{font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
-input:focus,select:focus{outline:2px solid var(--g2);border-color:transparent}
-.in{display:flex;align-items:center;gap:6px}
-.in input{font-size:22px;font-weight:800;border:0;border-bottom:2px solid var(--line);border-radius:0;padding:2px 0;width:100%;background:none}
-.in span{font-size:18px;font-weight:700;color:var(--muted)}
-.hint{font-size:12px;color:var(--muted);margin-top:4px}
-.warn{color:var(--warn)}
-.row{display:flex;gap:10px;flex-wrap:wrap}
-.row>*{flex:1;min-width:120px}
-button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;background:var(--g);color:#fff}
+.sub{color:var(--muted);font-size:13px}
+h2{margin:0;font-size:17px}
+button,input,select{font:inherit;color:inherit}
+input,select{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;min-height:46px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--g2);outline-offset:1px}
+button{border:0;border-radius:12px;padding:12px 16px;min-height:46px;font-weight:700;cursor:pointer;background:var(--g);color:#fff}
 button.sec{background:var(--soft);color:var(--g)}
-button.ghost{background:none;color:var(--muted);padding:6px 10px}
-.prod{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-.prod:first-child{border-top:0}
-.pn{font-weight:700}
-.pc{font-size:13px;color:var(--muted)}
-.pc input{display:inline;width:90px;padding:3px 6px;font-size:13px}
-.pp{font-size:22px;font-weight:800;color:var(--g2);text-align:right}
-.px{grid-column:1/-1;display:flex;justify-content:flex-end}
-.empty{padding:20px 0;text-align:center;color:var(--muted)}
-h2{margin:0 0 10px;font-size:16px}
-.ok{color:var(--g2);font-size:13px;font-weight:700;margin-top:8px;min-height:18px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin-top:10px}
-.chip{flex:0 0 auto;min-width:96px;text-align:left;background:var(--soft);color:var(--fg);border:2px solid transparent;border-radius:12px;padding:8px 10px;font-weight:600}
-.chip small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.chip b{font-size:17px}
-.chip.on{border-color:var(--g2);background:#fff}
-.ind{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.ind div b{display:block;font-size:20px}
-.mini{font-size:12px;color:var(--muted)}
-.fld{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
-.fld label{display:flex;align-items:center;gap:4px}
-.fld input,.fld select{width:100px;padding:3px 6px;font-size:13px}
-.fld select{width:auto}
-.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:3px 10px}
-.b-up{background:#fde7d9;color:var(--warn)}
+button.ghost{background:none;color:var(--muted)}
+button.danger{background:none;color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.k{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.hint{font-size:13px;color:var(--muted)}
+.warn{color:var(--warn)}
+
+/* Barra de ajustes */
+.set{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:10px}
+.set>div{min-width:0}
+.set .val{display:block;width:100%;text-align:left;background:var(--soft);color:var(--fg);border-radius:12px;padding:8px 10px;min-height:52px}
+.set .val b{display:block;font-size:19px}
+.set .val small{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set .mar{display:flex;align-items:center;gap:4px;background:var(--soft);border-radius:12px;padding:0 10px;min-height:52px}
+.set .mar input{border:0;background:none;padding:0;min-height:0;font-size:19px;font-weight:800;width:100%}
+.set .mar input:focus{outline:none}
+.set .mar:focus-within{outline:2px solid var(--g2)}
+.set select{min-height:52px;background:var(--soft);border:0;font-weight:700}
+
+/* Filtros */
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:14px 0 10px;padding-bottom:2px}
+.tab{flex:0 0 auto;background:#fff;color:var(--muted);border:1px solid var(--line);min-height:40px;padding:8px 14px;border-radius:99px;font-weight:700;font-size:14px}
+.tab[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+
+/* Productos */
+.item{display:block;width:100%;text-align:left;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;min-height:0}
+.item .r1{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.item .pn{font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.item .pp{font-size:24px;font-weight:800;color:var(--g2);white-space:nowrap}
+.item .r2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.item .pc{font-size:13px;color:var(--muted)}
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:4px 10px}
+.b-up{background:var(--warnbg);color:var(--warn)}
 .b-eq{background:var(--soft);color:var(--g)}
-.b-dn{background:#dfeaf8;color:#1d4f8f}
+.b-dn{background:var(--bluebg);color:var(--blue)}
 .b-na{background:#eee;color:var(--muted)}
-.resumen{font-size:13px;font-weight:700;margin:2px 0 6px}
+.acts{display:grid;gap:8px;margin-top:4px}
+.acts .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ok{color:var(--g2);font-size:13px;font-weight:700;min-height:18px;margin-top:6px}
+
+/* Estado vacío */
+.empty{text-align:center;padding:24px 8px}
+.empty ol{text-align:left;max-width:360px;margin:12px auto 18px;padding-left:22px;color:var(--muted)}
+.empty li{margin:6px 0}
+
+/* Botón flotante */
+.fab{position:fixed;right:max(16px,calc(50% - 304px));bottom:18px;box-shadow:0 6px 18px rgba(20,83,45,.35);border-radius:99px;padding:14px 22px;font-size:16px;z-index:5}
+
+/* Plegables */
+details.card summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:30px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"▾";color:var(--muted)}
+details[open].card summary::after{content:"▴"}
+details .in{margin-top:12px}
+.ind{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.ind b{display:block;font-size:20px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Hojas (dialog) */
+dialog{border:0;border-radius:20px 20px 0 0;padding:0;width:100%;max-width:560px;margin:auto auto 0;background:var(--card);color:var(--fg)}
+dialog::backdrop{background:rgba(10,20,14,.45)}
+.sheet{padding:18px 16px 20px;max-height:88vh;overflow:auto}
+.sheet h2{margin-bottom:12px}
+.f{margin-bottom:14px}
+.f label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{background:var(--soft);color:var(--g);padding:10px 6px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--g);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prev{background:var(--soft);border-radius:14px;padding:12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.prev b{font-size:24px;color:var(--g2)}
+.err{color:var(--warn);font-weight:700;font-size:14px;min-height:20px;margin-bottom:6px}
+.opt{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:var(--soft);color:var(--fg);margin-bottom:8px;border:2px solid transparent}
+.opt.on{border-color:var(--g2);background:#fff}
+.opt small{display:block;font-weight:400;color:var(--muted)}
+[hidden]{display:none!important}
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>Remarco</h1>
-<p class="sub">Del costo en dólares al precio en pesos. Todo queda en este celu.</p>
 
+<header>
+  <h1>Remarco</h1>
+  <span class="sub">Del costo al precio de venta</span>
+</header>
+
+<!-- Ajustes: lo que casi siempre se toca -->
 <div class="card">
-  <div class="row" style="align-items:flex-end">
+  <div class="set">
     <div>
-      <div class="k">Dólar a usar</div>
-      <div class="in"><span>$</span><input id="mep" type="number" inputmode="decimal" step="0.01"></div>
-      <div class="hint" id="mepinfo"></div>
+      <div class="k">Dólar</div>
+      <button class="val" id="bdol" aria-label="Elegir dólar"><b id="dval">—</b><small id="dnom">Elegir</small></button>
     </div>
     <div>
       <div class="k">Margen</div>
-      <div class="in"><input id="mar" type="number" inputmode="decimal" step="0.1"><span>%</span></div>
-      <div class="hint">sobre el costo</div>
+      <label class="mar"><input id="mar" type="number" inputmode="decimal" step="0.1" aria-label="Margen en porcentaje"><span>%</span></label>
+    </div>
+    <div>
+      <div class="k">Redondeo</div>
+      <select id="red" aria-label="Redondeo"><option value="0">Exacto</option><option value="10">$10</option><option value="100">$100</option><option value="1000">$1.000</option></select>
     </div>
   </div>
-  <div class="k" style="margin-top:12px">Elegí qué dólar usar (precio de venta)</div>
-  <div class="chips" id="chips"></div>
+  <div class="hint" id="dinfo" style="margin-top:8px"></div>
 </div>
 
-<div class="card">
-  <h2>Indicadores de referencia</h2>
-  <div class="ind" id="ind"></div>
-  <div class="hint" style="margin-top:8px">Son solo informativos y no vinculantes: el cálculo usa el dólar y el margen que elegiste arriba.</div>
-</div>
-
-<div class="card">
-  <h2>Agregar producto</h2>
-  <div class="row">
-    <input id="nom" placeholder="Nombre" autocomplete="off" style="flex:2">
-    <select id="mon" title="Moneda del costo" style="min-width:190px"><option value="usd">Costo en dólares</option><option value="ars">Costo en pesos</option><option value="both">Costo en ambos</option></select>
-  </div>
-  <div class="row" style="margin-top:10px">
-    <input id="cos" type="number" inputmode="decimal" step="0.01" placeholder="Costo USD">
-    <input id="cpe" type="number" inputmode="decimal" step="0.01" placeholder="Costo en pesos" hidden>
-    <input id="pre" type="number" inputmode="decimal" step="1" placeholder="Precio actual $ (opcional)">
-    <button id="add">Agregar</button>
-  </div>
-  <div class="hint">“Ambos” suma las dos partes: lo que pagás en dólares (al dólar elegido) más lo que pagás en pesos.</div>
-</div>
-
-<div class="card">
-  <div class="row" style="align-items:center;margin-bottom:6px">
-    <h2 style="margin:0">Precios sugeridos</h2>
-    <select id="red" title="Redondeo"><option value="0">Sin redondeo</option><option value="10">Redondear a $10</option><option value="100">Redondear a $100</option><option value="1000">Redondear a $1.000</option></select>
-  </div>
-  <div class="resumen" id="resumen"></div>
-  <div id="lista"></div>
-  <div class="row" style="margin-top:10px">
-    <button class="sec" id="wsp">Compartir lista por WhatsApp</button>
+<!-- Lista -->
+<div id="tabs" class="tabs" hidden></div>
+<div id="lista"></div>
+<div class="acts" id="acts" hidden>
+  <button id="apt" class="sec"></button>
+  <div class="row2">
+    <button class="sec" id="wsp">Compartir por WhatsApp</button>
     <button class="sec" id="cop">Copiar lista</button>
-    <button class="sec" id="apt">Aplicar todos los remarcados</button>
   </div>
   <div class="ok" id="okl"></div>
 </div>
 
-<div class="card">
-  <h2>Copia de seguridad</h2>
-  <p class="hint" style="margin:0 0 10px">Tus productos viven solo en este celu. Bajá una copia de vez en cuando para no perderlos si cambiás de teléfono o borrás los datos del navegador.</p>
-  <div class="row">
-    <button id="bk">Descargar copia</button>
-    <button class="sec" id="rs">Restaurar copia</button>
+<!-- Secundario, plegado -->
+<details class="card" style="margin-top:14px">
+  <summary>Indicadores de referencia</summary>
+  <div class="in"><div class="ind" id="ind"></div>
+  <p class="hint" style="margin-bottom:0">Solo informativos, no vinculantes: el precio se calcula con el dólar y el margen que elegiste.</p></div>
+</details>
+
+<details class="card">
+  <summary>Copia de seguridad</summary>
+  <div class="in">
+    <p class="hint" style="margin-top:0">Tus productos viven solo en este celu. Bajá una copia de vez en cuando por si cambiás de teléfono o borrás los datos del navegador.</p>
+    <div class="btns">
+      <button id="bk">Descargar copia</button>
+      <button class="sec" id="rs">Restaurar copia</button>
+    </div>
+    <input id="file" type="file" accept="application/json,.json" hidden>
+    <div class="ok" id="okb"></div>
   </div>
-  <input id="file" type="file" accept="application/json,.json" hidden>
-  <div class="ok" id="okb"></div>
+</details>
+
+<footer>Precio = (costo USD × dólar + costo $) × (1 + margen) · <a href="https://apps.conurbia.ar" style="color:inherit">Conurbia apps</a></footer>
 </div>
 
-<footer>Cálculo: (costo USD × dólar + costo $) × (1 + margen) · <a href="https://apps.conurbia.ar" style="color:inherit">Conurbia apps</a></footer>
-</div>
+<button class="fab" id="nuevo">+ Agregar</button>
+
+<!-- Hoja: elegir dólar -->
+<dialog id="dDol"><div class="sheet">
+  <h2>¿Qué dólar usás?</h2>
+  <div id="dopts"></div>
+  <div class="f" style="margin-top:12px">
+    <label for="dman">O escribí tu propio valor</label>
+    <div class="two"><input id="dman" type="number" inputmode="decimal" step="0.01" placeholder="Ej: 1500"><button id="dusar">Usar este valor</button></div>
+  </div>
+  <button class="ghost" style="width:100%" id="dcerrar">Cerrar</button>
+</div></dialog>
+
+<!-- Hoja: producto -->
+<dialog id="dProd"><div class="sheet">
+  <h2 id="ptitulo">Nuevo producto</h2>
+  <div class="f"><label for="pn">Nombre</label><input id="pn" autocomplete="off" placeholder="Ej: Zapatillas modelo X"></div>
+  <div class="f">
+    <label>¿En qué moneda pagás el costo?</label>
+    <div class="seg" id="seg">
+      <button data-m="usd" aria-pressed="true">Dólares</button>
+      <button data-m="ars" aria-pressed="false">Pesos</button>
+      <button data-m="both" aria-pressed="false">Ambos</button>
+    </div>
+  </div>
+  <div class="two" id="costos">
+    <div class="f" id="fusd"><label for="pc">Costo en USD</label><input id="pc" type="number" inputmode="decimal" step="0.01" placeholder="0"></div>
+    <div class="f" id="fars"><label for="pa">Costo en pesos</label><input id="pa" type="number" inputmode="decimal" step="1" placeholder="0"></div>
+  </div>
+  <div class="hint" id="hboth" style="margin:-6px 0 14px" hidden>Se suman: los dólares al valor del dólar elegido, más los pesos.</div>
+  <div class="f">
+    <label for="pp">¿A cuánto lo vendés hoy? <span class="hint">(opcional)</span></label>
+    <input id="pp" type="number" inputmode="decimal" step="1" placeholder="Precio actual en pesos">
+    <div class="hint" style="margin-top:4px">Sirve para avisarte si hay que remarcarlo.</div>
+  </div>
+  <div class="prev"><span>Precio sugerido</span><b id="pprev">—</b></div>
+  <div class="err" id="perr"></div>
+  <div class="btns">
+    <button class="sec" id="pcancel">Cancelar</button>
+    <button id="pguardar">Guardar</button>
+  </div>
+  <button class="danger" id="pborrar" style="width:100%;margin-top:8px" hidden>Borrar producto</button>
+</div></dialog>
 
 <script>
 const K="remarco.";
@@ -142,7 +215,6 @@ const store={
 };
 const DOL=[["bolsa","MEP"],["contadoconliqui","CCL"],["oficial","Oficial"],["blue","Blue"],["mayorista","Mayorista"],["cripto","Cripto"],["tarjeta","Tarjeta"]];
 const hoy=()=>new Date().toLocaleDateString("es-AR");
-// migración: versión anterior guardaba "mep" {v,auto,fecha}
 let dolar=store.get("dolar",null);
 if(!dolar){const m=store.get("mep",null);dolar=m&&m.v?{src:m.auto?"bolsa":"manual",v:m.v,fecha:m.fecha||""}:{src:"bolsa",v:null,fecha:""}}
 const modoDe=p=>p.m||((p.a>0&&!(p.c>0))?"ars":(p.a>0&&p.c>0)?"both":"usd");
@@ -154,138 +226,164 @@ let S={
   red:store.get("red",0),
   bk:store.get("bk",null)
 };
+let filtro="all", editando=-1, modo="usd";
 const $=id=>document.getElementById(id);
 const fm=n=>Number(n).toLocaleString("es-AR",{maximumFractionDigits:0});
 const f2=n=>Number(n).toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const nomDolar=()=>S.dolar.src==="manual"?"Manual":(DOL.find(d=>d[0]===S.dolar.src)||[0,S.dolar.src])[1];
 function save(){["prods","margen","dolar","refs","red","bk"].forEach(k=>store.set(k,S[k]))}
+
 function costoARS(p){
-  const usd=(p.m==="ars")?0:(p.c||0), ars=(p.m==="usd")?0:(p.a||0);
+  const usd=p.m==="ars"?0:(p.c||0), ars=p.m==="usd"?0:(p.a||0);
   if(usd>0&&!(S.dolar.v>0))return null;
   return usd*(S.dolar.v||0)+ars;
 }
 function precio(p){
   const c=costoARS(p);if(c==null||!(c>0))return null;
-  const v=c*(1+(S.margen||0)/100);
-  const r=+S.red;return r>0?Math.round(v/r)*r:v;
+  const v=c*(1+(S.margen||0)/100),r=+S.red;
+  return r>0?Math.round(v/r)*r:v;
 }
 function estado(p){
   const n=precio(p);
-  if(n==null)return {k:"na",t:"Sin dólar"};
-  if(!(p.p>0))return {k:"na",t:"Sin precio anterior"};
+  if(n==null)return {k:"na",t:"Falta el dólar"};
+  if(!(p.p>0))return {k:"na",t:"Sin precio actual"};
   const d=(n-p.p)/p.p*100;
   if(Math.abs(d)<0.5)return {k:"eq",t:"Sin cambio"};
-  return d>0?{k:"up",t:"▲ +"+d.toFixed(1).replace(".",",")+"% · Remarcar"}:{k:"dn",t:"▼ "+d.toFixed(1).replace(".",",")+"% · Baja"};
+  const pc=Math.abs(d).toFixed(1).replace(".",",");
+  return d>0?{k:"up",t:"▲ Remarcar +"+pc+"%"}:{k:"dn",t:"▼ Baja "+pc+"%"};
 }
-function renderDolar(){
-  $("mep").value=S.dolar.v||"";
-  const nom=S.dolar.src==="manual"?"Manual":(DOL.find(d=>d[0]===S.dolar.src)||[0,S.dolar.src])[1];
-  $("mepinfo").textContent=S.dolar.v?nom+" · "+(S.dolar.fecha||""):"Cargando…";
-  const C=$("chips");C.innerHTML="";
+const costoTxt=p=>p.m==="usd"?"Costo USD "+f2(p.c):p.m==="ars"?"Costo $"+fm(p.a):"Costo USD "+f2(p.c)+" + $"+fm(p.a);
+
+function render(){
+  $("dval").textContent=S.dolar.v?"$"+f2(S.dolar.v):"—";
+  $("dnom").textContent=S.dolar.v?nomDolar()+" · cambiar":"Elegir dólar";
+  $("dinfo").innerHTML=S.dolar.v?"":'<span class="warn">Sin dato del dólar: tocalo y escribí el valor a mano.</span>';
+  if(document.activeElement!==$("mar"))$("mar").value=S.margen;
+  $("red").value=String(S.red);
+  renderInd();
+  const L=$("lista"),T=$("tabs"),A=$("acts");
+  if(!S.prods.length){
+    T.hidden=true;A.hidden=true;
+    L.innerHTML='<div class="card empty"><h2>Empecemos</h2><ol><li>Elegí el <b>dólar</b> y tu <b>margen</b> arriba.</li><li>Agregá tus productos con su costo.</li><li>Compartí la lista de precios.</li></ol><button id="e1">+ Agregar mi primer producto</button></div>';
+    $("e1").onclick=()=>abrirProd(-1);
+    return;
+  }
+  const cnt={up:0,eq:0,dn:0,na:0};S.prods.forEach(p=>cnt[estado(p).k]++);
+  const tabs=[["all","Todos ("+S.prods.length+")"],["up","Para remarcar ("+(cnt.up+cnt.dn)+")"],["eq","Sin cambio ("+cnt.eq+")"]];
+  const hayComparables=cnt.up+cnt.dn+cnt.eq>0;
+  T.hidden=!hayComparables;
+  if(!hayComparables)filtro="all";
+  T.innerHTML="";
+  if(hayComparables)tabs.forEach(([k,t])=>{const b=document.createElement("button");b.className="tab";b.textContent=t;b.setAttribute("aria-pressed",String(filtro===k));b.onclick=()=>{filtro=k;render()};T.appendChild(b)});
+  L.innerHTML="";
+  let shown=0;
+  S.prods.forEach((p,i)=>{
+    const e=estado(p);
+    if(filtro==="up"&&!(e.k==="up"||e.k==="dn"))return;
+    if(filtro==="eq"&&e.k!=="eq")return;
+    shown++;
+    const nu=precio(p);
+    const b=document.createElement("button");b.className="item";
+    b.innerHTML='<div class="r1"><span class="pn"></span><span class="pp"></span></div><div class="r2"><span class="pc"></span><span class="badge"></span></div>';
+    b.querySelector(".pn").textContent=p.n;
+    b.querySelector(".pp").textContent=nu!=null?"$"+fm(nu):"—";
+    b.querySelector(".pc").textContent=costoTxt(p);
+    const bd=b.querySelector(".badge");bd.className="badge b-"+e.k;
+    bd.textContent=e.t+((e.k==="up"||e.k==="dn")?" · antes $"+fm(p.p):"");
+    b.onclick=()=>abrirProd(i);
+    L.appendChild(b);
+  });
+  if(!shown)L.innerHTML='<div class="card hint" style="text-align:center">No hay productos en este filtro.</div>';
+  A.hidden=false;
+  const ap=S.prods.filter(p=>{const e=estado(p);return e.k==="up"||e.k==="dn"}).length;
+  $("apt").hidden=!ap;
+  $("apt").textContent="Ya los remarqué: guardar "+ap+(ap>1?" precios como actuales":" precio como actual");
+}
+function renderInd(){
+  const I=$("ind");I.innerHTML="";
+  [["IPC último mes",S.refs.ipc],["IPC interanual",S.refs.ipcA],["UVA",S.refs.uva]].forEach(([nm,r])=>{
+    if(!r)return;
+    const d=document.createElement("div");d.innerHTML='<div class="k"></div><b></b><span class="hint"></span>';
+    d.querySelector(".k").textContent=nm;d.querySelector("b").textContent=f2(r.v)+(nm.startsWith("IPC")?"%":"");
+    d.querySelector(".hint").textContent=r.fecha||"";I.appendChild(d);
+  });
+  if(!I.children.length)I.innerHTML='<div class="hint">Todavía sin datos (se cargan con conexión).</div>';
+}
+
+/* ---- Ajustes ---- */
+$("mar").oninput=()=>{const v=parseFloat($("mar").value);S.margen=isNaN(v)?0:v;save();render()};
+$("red").onchange=()=>{S.red=+$("red").value;save();render()};
+$("bdol").onclick=()=>{
+  const O=$("dopts");O.innerHTML="";
   DOL.forEach(([k,nm])=>{
     const r=S.refs.dol[k];if(!r)return;
-    const b=document.createElement("button");b.className="chip"+(S.dolar.src===k?" on":"");
-    b.innerHTML="<small></small><b></b>";b.querySelector("small").textContent=nm;b.querySelector("b").textContent="$"+f2(r.v);
-    b.onclick=()=>{S.dolar={src:k,v:r.v,fecha:r.fecha||S.refs.fecha||hoy()};save();render()};
-    C.appendChild(b);
+    const b=document.createElement("button");b.className="opt"+(S.dolar.src===k?" on":"");
+    b.innerHTML="<span><b></b><small></small></span><b></b>";
+    b.querySelector("span b").textContent=nm;b.querySelector("small").textContent="Venta"+(r.fecha?" · "+r.fecha:"");
+    b.lastChild.textContent="$"+f2(r.v);
+    b.onclick=()=>{S.dolar={src:k,v:r.v,fecha:r.fecha||S.refs.fecha||hoy()};save();$("dDol").close();render()};
+    O.appendChild(b);
   });
-  if(!C.children.length)C.innerHTML='<div class="mini">Sin datos de dólares todavía. Escribí el valor a mano arriba.</div>';
-  const I=$("ind");I.innerHTML="";
-  [["IPC último mes",S.refs.ipc,"%"],["IPC interanual",S.refs.ipcA,"%"],["UVA",S.refs.uva,""]].forEach(([nm,r,u])=>{
-    if(!r)return;
-    const d=document.createElement("div");d.innerHTML='<div class="k"></div><b></b><span class="mini"></span>';
-    d.querySelector(".k").textContent=nm;
-    d.querySelector("b").textContent=(u?f2(r.v)+u:f2(r.v));
-    d.querySelector(".mini").textContent=r.fecha||"";
-    I.appendChild(d);
-  });
-  if(!I.children.length)I.innerHTML='<div class="mini">Sin datos todavía (se cargan con conexión).</div>';
-}
-function render(){
-  renderDolar();
-  $("mar").value=S.margen;
-  $("red").value=String(S.red);
-  const L=$("lista");
-  if(!S.prods.length){$("resumen").textContent="";L.innerHTML='<div class="empty">Todavía no cargaste productos.</div>';return}
-  const cnt={up:0,eq:0,dn:0,na:0};S.prods.forEach(p=>cnt[estado(p).k]++);
-  $("resumen").textContent=cnt.up+" para remarcar · "+cnt.eq+" sin cambio"+(cnt.dn?" · "+cnt.dn+" bajan":"")+(cnt.na?" · "+cnt.na+" sin comparar":"");
-  L.innerHTML="";
-  S.prods.forEach((p,i)=>{
-    const d=document.createElement("div");d.className="prod";
-    const n=document.createElement("div");
-    n.innerHTML='<div class="pn"></div><div class="fld"></div>';
-    n.querySelector(".pn").textContent=p.n;
-    const F=n.querySelector(".fld");
-    const campo=(lbl,val,cb,step)=>{
-      const l=document.createElement("label");l.append(lbl+" ");
-      const x=document.createElement("input");x.type="number";x.inputMode="decimal";x.step=step||"0.01";x.value=val>0?val:"";
-      x.onchange=()=>{const v=parseFloat(x.value);cb(v>0?v:0);save();render()};
-      l.appendChild(x);F.appendChild(l);
-    };
-    const sel=document.createElement("select");
-    [["usd","USD"],["ars","$"],["both","USD + $"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.appendChild(o)});
-    sel.value=p.m;sel.onchange=()=>{p.m=sel.value;save();render()};F.appendChild(sel);
-    if(p.m!=="ars")campo("USD",p.c,v=>p.c=v);
-    if(p.m!=="usd")campo("$",p.a,v=>p.a=v);
-    campo("Precio actual $",p.p,v=>p.p=v,"1");
-    const nu=precio(p);
-    const pp=document.createElement("div");pp.className="pp";
-    pp.innerHTML='<div></div><div class="mini"></div>';
-    pp.firstChild.textContent=nu!=null?"$"+fm(nu):"—";
-    pp.lastChild.textContent=(nu!=null&&S.dolar.v>0)?"≈ USD "+f2(nu/S.dolar.v):"";
-    const e=estado(p);
-    const x=document.createElement("div");x.className="px";x.style.cssText="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap";
-    const bd=document.createElement("span");bd.className="badge b-"+e.k;bd.textContent=e.t+(e.k==="up"||e.k==="dn"?" (antes $"+fm(p.p)+")":"");
-    x.appendChild(bd);
-    const bx=document.createElement("div");
-    if(nu!=null&&(e.k==="up"||e.k==="dn"||e.k==="na")){
-      const ap=document.createElement("button");ap.className="sec";ap.textContent="Marcar remarcado";
-      ap.onclick=()=>{p.p=Math.round(nu);save();render()};bx.appendChild(ap);
-    }
-    const b=document.createElement("button");b.className="ghost";b.textContent="Borrar";
-    b.onclick=()=>{if(confirm("¿Borrar "+p.n+"?")){S.prods.splice(i,1);save();render()}};
-    bx.appendChild(b);x.appendChild(bx);
-    d.append(n,pp,x);L.appendChild(d);
-  });
-}
-function ajustarCampos(){const m=$("mon").value;$("cos").hidden=m==="ars";$("cpe").hidden=m==="usd"}
-$("mon").onchange=ajustarCampos;
-$("add").onclick=()=>{
-  const n=$("nom").value.trim(),m=$("mon").value;
-  const c=m==="ars"?0:parseFloat($("cos").value)||0, a=m==="usd"?0:parseFloat($("cpe").value)||0;
-  const pr=parseFloat($("pre").value)||0;
-  if(!n||!((m!=="ars"&&c>0)||(m!=="usd"&&a>0))||(m==="both"&&!(c>0&&a>0))){alert("Poné un nombre y el costo en la moneda elegida (mayor a cero).");return}
-  S.prods.unshift({n:n,c:c,a:a,m:m,p:pr>0?pr:0});
-  ["nom","cos","cpe","pre"].forEach(i=>$(i).value="");save();render();$("nom").focus();
+  if(!O.children.length)O.innerHTML='<div class="hint">No hay cotizaciones guardadas todavía (hace falta conexión). Podés escribir el valor a mano.</div>';
+  $("dman").value=S.dolar.src==="manual"?S.dolar.v:"";
+  $("dDol").showModal();
 };
-["cos","cpe","pre"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")$("add").click()}));
-$("mep").onchange=()=>{const v=parseFloat($("mep").value);if(v>0){S.dolar={src:"manual",v:v,fecha:hoy()};save();render()}};
-$("mar").oninput=()=>{const v=parseFloat($("mar").value);S.margen=isNaN(v)?0:v;save();const keep=document.activeElement;render();if(keep&&keep.id==="mar")$("mar").focus()};
-$("red").onchange=()=>{S.red=+$("red").value;save();render()};
+$("dusar").onclick=()=>{const v=parseFloat($("dman").value);if(!(v>0)){$("dman").focus();return}S.dolar={src:"manual",v:v,fecha:hoy()};save();$("dDol").close();render()};
+$("dcerrar").onclick=()=>$("dDol").close();
+
+/* ---- Producto (alta / edición) ---- */
+const m0=v=>{v=parseFloat(v);return v>0?v:0};
+function leer(){return {n:$("pn").value.trim(),c:m0(modo!=="ars"?$("pc").value:0),a:m0(modo!=="usd"?$("pa").value:0),m:modo,p:m0($("pp").value)}}
+function vista(){const n=precio(leer());$("pprev").textContent=n!=null?"$"+fm(n):"—"}
+function setModo(m){
+  modo=m;
+  document.querySelectorAll("#seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===m)));
+  $("fusd").hidden=m==="ars";$("fars").hidden=m==="usd";$("hboth").hidden=m!=="both";
+  $("costos").style.gridTemplateColumns=m==="both"?"1fr 1fr":"1fr";
+  vista();
+}
+document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>setModo(b.dataset.m));
+["pc","pa","pp"].forEach(i=>$(i).oninput=vista);
+function abrirProd(i){
+  editando=i;const p=i>=0?S.prods[i]:{n:"",c:0,a:0,m:"usd",p:0};
+  $("ptitulo").textContent=i>=0?"Editar producto":"Nuevo producto";
+  $("pn").value=p.n;$("pc").value=p.c||"";$("pa").value=p.a||"";$("pp").value=p.p||"";
+  $("perr").textContent="";$("pborrar").hidden=i<0;
+  setModo(p.m);$("dProd").showModal();
+  if(i<0)$("pn").focus();
+}
+$("nuevo").onclick=()=>abrirProd(-1);
+$("pcancel").onclick=()=>$("dProd").close();
+$("pguardar").onclick=()=>{
+  const p=leer();
+  if(!p.n){$("perr").textContent="Ponele un nombre al producto.";$("pn").focus();return}
+  if(!(p.c>0||p.a>0)){$("perr").textContent="Falta el costo (mayor a cero).";return}
+  if(editando>=0)S.prods[editando]=p;else S.prods.unshift(p);
+  save();$("dProd").close();render();
+};
+$("pborrar").onclick=()=>{if(confirm("¿Borrar "+S.prods[editando].n+"?")){S.prods.splice(editando,1);save();$("dProd").close();render()}};
+$("dProd").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();$("pguardar").click()}});
+
+/* ---- Acciones sobre la lista ---- */
 $("apt").onclick=()=>{
   const k=S.prods.filter(p=>{const e=estado(p);return e.k==="up"||e.k==="dn"});
-  if(!k.length){$("okl").textContent="No hay precios para actualizar.";return}
-  if(!confirm("Esto toma el precio sugerido como precio actual de "+k.length+" producto(s). ¿Seguimos?"))return;
-  k.forEach(p=>{p.p=Math.round(precio(p))});save();render();$("okl").textContent="Listo: "+k.length+" actualizados."
+  if(!confirm("Tomar el precio sugerido como precio actual de "+k.length+" producto(s)?"))return;
+  k.forEach(p=>{p.p=Math.round(precio(p))});save();filtro="all";render();$("okl").textContent="Listo: "+k.length+" actualizados."
 };
-
 function texto(){
-  const h="Lista de precios · "+hoy()+"\n";
-  return h+S.prods.map(p=>{const n=precio(p);return n==null?null:p.n+": $"+fm(n)}).filter(Boolean).join("\n");
+  return "Lista de precios · "+hoy()+"\n"+S.prods.map(p=>{const n=precio(p);return n==null?null:p.n+": $"+fm(n)}).filter(Boolean).join("\n");
 }
-$("cop").onclick=async()=>{
-  if(!S.prods.length)return;
-  try{await navigator.clipboard.writeText(texto());$("okl").textContent="Lista copiada."}catch(e){$("okl").textContent="No pude copiar."}
-};
-$("wsp").onclick=()=>{if(S.prods.length)window.open("https://wa.me/?text="+encodeURIComponent(texto()),"_blank")};
+$("cop").onclick=async()=>{try{await navigator.clipboard.writeText(texto());$("okl").textContent="Lista copiada."}catch(e){$("okl").textContent="No pude copiar."}};
+$("wsp").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(texto()),"_blank");
 
+/* ---- Copia de seguridad ---- */
 $("bk").onclick=()=>{
   const data={app:"remarco",version:2,fecha:new Date().toISOString(),prods:S.prods,margen:S.margen,dolar:S.dolar,red:S.red};
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}));
   a.download="remarco-copia-"+new Date().toISOString().slice(0,10)+".json";
   document.body.appendChild(a);a.click();a.remove();
-  S.bk=hoy();save();
-  $("okb").textContent="Copia descargada ("+S.prods.length+" productos).";
+  S.bk=hoy();save();$("okb").textContent="Copia descargada ("+S.prods.length+" productos).";
 };
 $("rs").onclick=()=>$("file").click();
 $("file").onchange=()=>{
@@ -308,7 +406,7 @@ $("file").onchange=()=>{
   r.readAsText(f);
 };
 
-// ---- Datos externos (todo opcional: si algo falla queda lo último guardado) ----
+/* ---- Datos externos (opcionales: si fallan queda lo último guardado) ---- */
 const fj=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()};
 const ult=a=>Array.isArray(a)&&a.length?a[a.length-1]:null;
 const fechaCorta=s=>{if(!s)return"";const d=new Date(s);return isNaN(d)?String(s).slice(0,10):d.toLocaleDateString("es-AR")};
@@ -316,7 +414,7 @@ async function traerDolares(){
   let lista=null;
   try{lista=await fj("https://dolarapi.com/v1/dolares")}catch(e){}
   if(!Array.isArray(lista)||!lista.length){
-    try{ // respaldo: historial de ArgentinaDatos, nos quedamos con el último de cada casa
+    try{
       const h=await fj("https://api.argentinadatos.com/v1/cotizaciones/dolares");
       const m={};h.forEach(x=>{if(!m[x.casa]||x.fecha>=m[x.casa].fecha)m[x.casa]=x});lista=Object.values(m);
     }catch(e){}
@@ -335,11 +433,11 @@ async function traerIndices(){
 }
 async function traer(){
   const ok=await traerDolares();
-  if(!ok&&!S.dolar.v)$("mepinfo").innerHTML='<span class="warn">Sin conexión: escribilo a mano.</span>';
   await traerIndices();
   save();render();
+  if(!ok&&!S.dolar.v)$("dinfo").innerHTML='<span class="warn">No pude traer el dólar (¿sin conexión?). Tocalo y escribí el valor a mano.</span>';
 }
-ajustarCampos();render();traer();
+render();traer();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
