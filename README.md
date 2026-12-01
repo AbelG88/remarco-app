@@ -1,37 +1,27 @@
 # Remarco
 
-Calculadora para remarcar precios en Argentina. Cargás el costo de tus productos en dólares y te muestra el precio sugerido en pesos, con el dólar MEP del día y el margen que elijas.
+Calculadora para remarcar precios en Argentina. Cargás el costo de tus productos en dólares y te da el precio sugerido en pesos, con el dólar MEP del día y el margen que elijas.
 
-**Probala:** https://remarco-app.vercel.app
+**Probala:** https://abelg88.github.io/remarco-app/
 
 ## Qué hace
 
-- Trae el **dólar MEP** del día (DolarAPI, con ArgentinaDatos de respaldo).
+- Trae el **dólar MEP** del día (DolarAPI). Si no hay conexión, lo escribís a mano.
 - Muestra la **inflación del último mes** (INDEC, vía ArgentinaDatos).
-- **Margen global** editable (por defecto 30 %).
-- Lista de productos con costo en USD y **precio sugerido en pesos**.
-- Los productos se guardan en Supabase.
+- **Margen** y **redondeo** (a $10, $100 o $1.000) a tu gusto.
+- Precio sugerido = costo × dólar MEP × (1 + margen).
+- **Compartir o copiar la lista** de precios por WhatsApp.
 
-## Cómo correrla
+## Todo queda en tu celu
+
+No hay cuentas ni servidor: los productos se guardan en el navegador de tu teléfono. Para no perderlos, usá **Descargar copia** (guarda un archivo `.json`) y **Restaurar copia** si cambiás de celu o se borran los datos.
+
+## Cómo está hecha
+
+Un solo `index.html` sin dependencias, instalable como app (PWA) y con modo sin conexión. Se publica con GitHub Pages. Para probarla en tu compu:
 
 ```bash
-npm install
-npm run dev
+python3 -m http.server 8000
 ```
-
-Abrí http://localhost:3000.
-
-Variables de entorno (archivo `.env.local`):
-
-```
-NEXT_PUBLIC_SUPABASE_URL=...
-NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-```
-
-Necesita una tabla `products` en Supabase.
-
-## Hecha con
-
-Next.js, React, Tailwind y Supabase. Desplegada en Vercel.
 
 Parte de las apps de [Conurbia](https://apps.conurbia.ar).

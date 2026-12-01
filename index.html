@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remarco</title>
+<meta name="theme-color" content="#14532d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f3f6f2;--card:#fff;--fg:#14221a;--muted:#5b6b60;--line:#dbe3dc;--g:#14532d;--g2:#1f6b3a;--soft:#e6efe7;--warn:#b4471f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.4}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 80px}
+h1{margin:0;font-size:26px;letter-spacing:-.02em}
+.sub{margin:2px 0 16px;color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.top{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.big{font-size:26px;font-weight:800}
+input,select{font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+input:focus,select:focus{outline:2px solid var(--g2);border-color:transparent}
+.in{display:flex;align-items:center;gap:6px}
+.in input{font-size:22px;font-weight:800;border:0;border-bottom:2px solid var(--line);border-radius:0;padding:2px 0;width:100%;background:none}
+.in span{font-size:18px;font-weight:700;color:var(--muted)}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.warn{color:var(--warn)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:120px}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;background:var(--g);color:#fff}
+button.sec{background:var(--soft);color:var(--g)}
+button.ghost{background:none;color:var(--muted);padding:6px 10px}
+.prod{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.prod:first-child{border-top:0}
+.pn{font-weight:700}
+.pc{font-size:13px;color:var(--muted)}
+.pc input{display:inline;width:90px;padding:3px 6px;font-size:13px}
+.pp{font-size:22px;font-weight:800;color:var(--g2);text-align:right}
+.px{grid-column:1/-1;display:flex;justify-content:flex-end}
+.empty{padding:20px 0;text-align:center;color:var(--muted)}
+h2{margin:0 0 10px;font-size:16px}
+.ok{color:var(--g2);font-size:13px;font-weight:700;margin-top:8px;min-height:18px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Remarco</h1>
+<p class="sub">Del costo en dólares al precio en pesos. Todo queda en este celu.</p>
+
+<div class="top">
+  <div class="card">
+    <div class="k">Dólar MEP</div>
+    <div class="in"><span>$</span><input id="mep" type="number" inputmode="decimal" step="0.01"></div>
+    <div class="hint" id="mepinfo"></div>
+  </div>
+  <div class="card">
+    <div class="k">Margen</div>
+    <div class="in"><input id="mar" type="number" inputmode="decimal" step="0.1"><span>%</span></div>
+    <div class="hint" id="ipcinfo"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Agregar producto</h2>
+  <div class="row">
+    <input id="nom" placeholder="Nombre" autocomplete="off" style="flex:2">
+    <input id="cos" type="number" inputmode="decimal" step="0.01" placeholder="Costo en USD">
+    <button id="add">Agregar</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="row" style="align-items:center;margin-bottom:6px">
+    <h2 style="margin:0">Precios sugeridos</h2>
+    <select id="red" title="Redondeo"><option value="0">Sin redondeo</option><option value="10">Redondear a $10</option><option value="100">Redondear a $100</option><option value="1000">Redondear a $1.000</option></select>
+  </div>
+  <div id="lista"></div>
+  <div class="row" style="margin-top:10px">
+    <button class="sec" id="wsp">Compartir lista por WhatsApp</button>
+    <button class="sec" id="cop">Copiar lista</button>
+  </div>
+  <div class="ok" id="okl"></div>
+</div>
+
+<div class="card">
+  <h2>Copia de seguridad</h2>
+  <p class="hint" style="margin:0 0 10px">Tus productos viven solo en este celu. Bajá una copia de vez en cuando para no perderlos si cambiás de teléfono o borrás los datos del navegador.</p>
+  <div class="row">
+    <button id="bk">Descargar copia</button>
+    <button class="sec" id="rs">Restaurar copia</button>
+  </div>
+  <input id="file" type="file" accept="application/json,.json" hidden>
+  <div class="ok" id="okb"></div>
+</div>
+
+<footer>Cálculo: costo × dólar MEP × (1 + margen) · <a href="https://apps.conurbia.ar" style="color:inherit">Conurbia apps</a></footer>
+</div>
+
+<script>
+const K="remarco.";
+const store={
+  get(k,d){try{const v=localStorage.getItem(K+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}}
+};
+let S={
+  prods:store.get("prods",[]),
+  margen:store.get("margen",30),
+  mep:store.get("mep",null),       // {v, auto, fecha}
+  ipc:store.get("ipc",null),       // {v, fecha}
+  red:store.get("red",0),
+  bk:store.get("bk",null)
+};
+const $=id=>document.getElementById(id);
+const fm=n=>Number(n).toLocaleString("es-AR",{maximumFractionDigits:0});
+const f2=n=>Number(n).toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2});
+function save(){["prods","margen","mep","ipc","red","bk"].forEach(k=>store.set(k,S[k]))}
+function precio(c){
+  const v=S.mep&&S.mep.v?c*S.mep.v*(1+(S.margen||0)/100):0;
+  const r=+S.red;return r>0?Math.round(v/r)*r:v;
+}
+function render(){
+  $("mep").value=S.mep&&S.mep.v?S.mep.v:"";
+  $("mar").value=S.margen;
+  $("red").value=String(S.red);
+  $("mepinfo").textContent=S.mep?(S.mep.auto?"Automático · ":"Manual · ")+(S.mep.fecha||""):"Cargando…";
+  $("ipcinfo").textContent=S.ipc?"Inflación último mes: "+S.ipc.v+"%":"";
+  const L=$("lista");
+  if(!S.prods.length){L.innerHTML='<div class="empty">Todavía no cargaste productos.</div>';return}
+  L.innerHTML="";
+  S.prods.forEach((p,i)=>{
+    const d=document.createElement("div");d.className="prod";
+    const n=document.createElement("div");n.innerHTML='<div class="pn"></div><div class="pc">Costo USD <input type="number" inputmode="decimal" step="0.01"></div>';
+    n.querySelector(".pn").textContent=p.n;
+    const ci=n.querySelector("input");ci.value=p.c;
+    ci.onchange=()=>{const v=parseFloat(ci.value);if(v>0){S.prods[i].c=v;save();render()}else ci.value=p.c};
+    const pp=document.createElement("div");pp.className="pp";pp.textContent=S.mep&&S.mep.v?"$"+fm(precio(p.c)):"—";
+    const x=document.createElement("div");x.className="px";
+    const b=document.createElement("button");b.className="ghost";b.textContent="Borrar";
+    b.onclick=()=>{if(confirm("¿Borrar "+p.n+"?")){S.prods.splice(i,1);save();render()}};
+    x.appendChild(b);d.append(n,pp,x);L.appendChild(d);
+  });
+}
+$("add").onclick=()=>{
+  const n=$("nom").value.trim(),c=parseFloat($("cos").value);
+  if(!n||!(c>0)){alert("Poné un nombre y un costo mayor a cero.");return}
+  S.prods.unshift({n:n,c:c});$("nom").value="";$("cos").value="";save();render();$("nom").focus();
+};
+$("cos").addEventListener("keydown",e=>{if(e.key==="Enter")$("add").click()});
+$("mep").onchange=()=>{const v=parseFloat($("mep").value);if(v>0){S.mep={v:v,auto:false,fecha:new Date().toLocaleDateString("es-AR")};save();render()}};
+$("mar").oninput=()=>{const v=parseFloat($("mar").value);S.margen=isNaN(v)?0:v;save();render2()};
+function render2(){const keep=document.activeElement;render();if(keep&&keep.id==="mar"){$("mar").focus()}}
+$("red").onchange=()=>{S.red=+$("red").value;save();render()};
+
+function texto(){
+  const h="Lista de precios · "+new Date().toLocaleDateString("es-AR")+"\n";
+  return h+S.prods.map(p=>p.n+": $"+fm(precio(p.c))).join("\n");
+}
+$("cop").onclick=async()=>{
+  if(!S.prods.length)return;
+  try{await navigator.clipboard.writeText(texto());$("okl").textContent="Lista copiada."}catch(e){$("okl").textContent="No pude copiar."}
+};
+$("wsp").onclick=()=>{if(S.prods.length)window.open("https://wa.me/?text="+encodeURIComponent(texto()),"_blank")};
+
+$("bk").onclick=()=>{
+  const data={app:"remarco",version:1,fecha:new Date().toISOString(),prods:S.prods,margen:S.margen,mep:S.mep,red:S.red};
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}));
+  a.download="remarco-copia-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a);a.click();a.remove();
+  S.bk=new Date().toLocaleDateString("es-AR");save();
+  $("okb").textContent="Copia descargada ("+S.prods.length+" productos).";
+};
+$("rs").onclick=()=>$("file").click();
+$("file").onchange=()=>{
+  const f=$("file").files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(d.app!=="remarco"||!Array.isArray(d.prods))throw 0;
+      if(!confirm("Esto reemplaza lo que tenés ahora por la copia ("+d.prods.length+" productos). ¿Seguimos?"))return;
+      S.prods=d.prods.filter(p=>p&&p.n&&p.c>0).map(p=>({n:String(p.n),c:+p.c}));
+      if(typeof d.margen==="number")S.margen=d.margen;
+      if(d.mep&&d.mep.v)S.mep=d.mep;
+      if(d.red!=null)S.red=+d.red;
+      save();render();$("okb").textContent="Copia restaurada.";
+    }catch(e){$("okb").textContent="Ese archivo no es una copia de Remarco."}
+    $("file").value="";
+  };
+  r.readAsText(f);
+};
+
+async function traer(){
+  try{
+    const r=await fetch("https://dolarapi.com/v1/cotizaciones/mep");
+    const j=await r.json();
+    if(j&&j.venta&&(!S.mep||S.mep.auto)){S.mep={v:+j.venta,auto:true,fecha:new Date().toLocaleDateString("es-AR")};save();render()}
+  }catch(e){
+    if(!S.mep)$("mepinfo").innerHTML='<span class="warn">Sin conexión: escribilo a mano.</span>';
+  }
+  try{
+    const r=await fetch("https://api.argentinadatos.com/v1/finanzas/indices/inflacion");
+    const j=await r.json();
+    if(Array.isArray(j)&&j.length){S.ipc={v:j[j.length-1].valor,fecha:j[j.length-1].fecha};save();render()}
+  }catch(e){}
+}
+render();traer();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
