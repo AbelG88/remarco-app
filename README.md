@@ -14,7 +14,7 @@ Calculadora para remarcar precios en Argentina. Cargás el costo de tus producto
 
 Los **indicadores de referencia** (IPC del último mes, interanual, UVA) son solo informativos: no entran en el cálculo.
 
-Precio sugerido = (costo USD × dólar + costo $) × (1 + ganancia).
+Precio sugerido = (costo USD × dólar + costo $) × (1 + ganancia) ÷ (1 − comisiones e impuestos).
 
 ## Todo queda en tu celu
 

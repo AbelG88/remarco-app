@@ -63,6 +63,35 @@ button.danger{background:none;color:var(--warn)}
 .acts .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ok{color:var(--g2);font-size:13px;font-weight:700;min-height:18px;margin-top:6px}
 
+/* Tarjeta de producto */
+.item .ed{background:none;color:var(--g);min-height:0;padding:4px 8px;font-size:14px;text-decoration:underline;flex:0 0 auto}
+.item .cost{font-size:13px;color:var(--muted);margin-top:2px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.blk{border-radius:12px;padding:10px;min-width:0}
+.blk .k{margin-bottom:2px}
+.blk b{display:block;font-size:22px;font-weight:800;line-height:1.15}
+.blk small{display:block;font-size:12px;margin-top:3px;line-height:1.35}
+.blk.hoy{background:var(--bluebg);color:var(--blue)}
+.blk.hoy .k{color:var(--blue)}
+.blk.sug{background:var(--soft);color:var(--g2);border:2px solid var(--g2)}
+.blk.sug .k{color:var(--g2)}
+.blk .neg{color:var(--warn);font-weight:700}
+.blk .viejo{color:var(--muted);font-size:11px}
+.item .r2{margin-top:10px}
+.acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.acts2 button{min-height:42px;font-size:14px;padding:8px 10px}
+.acts2.uno{grid-template-columns:1fr}
+/* Aviso */
+.aviso{background:#fff7e6;border:1px solid #f1d08a;border-radius:16px;padding:12px 14px;margin:12px 0 4px;font-size:14px}
+.aviso b{font-weight:800}
+.aviso.ok{background:var(--soft);border-color:var(--line)}
+/* Comisiones */
+.extra{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.extra label{font-weight:700;font-size:14px}
+.extra .mar{display:flex;align-items:center;gap:4px;background:var(--soft);border-radius:12px;padding:0 10px;min-height:44px;width:110px;flex:0 0 auto}
+.extra .mar input{border:0;background:none;padding:0;min-height:0;font-size:17px;font-weight:800;width:100%}
+.extra .mar input:focus{outline:none}
+.extra .mar:focus-within{outline:2px solid var(--g2)}
 /* Estado vacío */
 .empty{text-align:center;padding:24px 8px}
 .empty ol{text-align:left;max-width:360px;margin:12px auto 18px;padding-left:22px;color:var(--muted)}
@@ -129,11 +158,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
       <select id="red" aria-label="Redondear a"><option value="0">$1</option><option value="10">$10</option><option value="100">$100</option><option value="1000">$1.000</option></select>
     </div>
   </div>
+  <div class="extra"><label for="ext">Comisiones e impuestos al cobrar</label><div class="mar"><input id="ext" type="number" inputmode="decimal" step="0.1" placeholder="0" aria-label="Comisiones e impuestos en porcentaje"><span>%</span></div></div>
+  <div class="hint" style="margin-top:4px">Lo que te descuentan de cada venta (Mercado Pago, tarjeta, Ingresos Brutos). Se suma al precio para que tu ganancia no cambie.</div>
   <div class="hint" id="ginfo" style="margin-top:8px"></div>
   <div class="hint" id="dinfo" style="margin-top:4px"></div>
 </div>
 
 <!-- Lista -->
+<div id="aviso" class="aviso" hidden></div>
 <div id="tabs" class="tabs" hidden></div>
 <div id="lista"></div>
 <div class="acts" id="acts" hidden>
@@ -165,7 +197,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
   </div>
 </details>
 
-<footer>Precio = (costo USD × dólar + costo $) × (1 + ganancia) · <a href="https://apps.conurbia.ar" style="color:inherit">Conurbia apps</a></footer>
+<footer>Precio = (costo USD × dólar + costo $) × (1 + ganancia) ÷ (1 − comisiones) · <a href="https://apps.conurbia.ar" style="color:inherit">Conurbia apps</a></footer>
 </div>
 
 <button class="fab" id="nuevo">+ Agregar</button>
@@ -179,6 +211,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
     <div class="two"><input id="dman" type="number" inputmode="decimal" step="0.01" placeholder="Ej: 1500"><button id="dusar">Usar este valor</button></div>
   </div>
   <button class="ghost" style="width:100%" id="dcerrar">Cerrar</button>
+</div></dialog>
+
+<!-- Hoja: precio manual -->
+<dialog id="dPre"><div class="sheet">
+  <h2>¿A cuánto lo pusiste?</h2>
+  <div class="hint" id="prenom" style="margin:-6px 0 12px"></div>
+  <div class="f"><label for="prein">Precio de venta en pesos</label><input id="prein" type="number" inputmode="decimal" step="1" placeholder="Ej: 5000"></div>
+  <div class="desg" id="predesg" style="margin-top:0"></div>
+  <div class="err" id="preerr"></div>
+  <div class="btns"><button class="sec" id="precan">Cancelar</button><button id="preok">Guardar precio</button></div>
 </div></dialog>
 
 <!-- Hoja: producto -->
@@ -225,7 +267,9 @@ let dolar=store.get("dolar",null);
 if(!dolar){const m=store.get("mep",null);dolar=m&&m.v?{src:m.auto?"bolsa":"manual",v:m.v,fecha:m.fecha||""}:{src:"bolsa",v:null,fecha:""}}
 const modoDe=p=>p.m||((p.a>0&&!(p.c>0))?"ars":(p.a>0&&p.c>0)?"both":"usd");
 let S={
-  prods:store.get("prods",[]).map(p=>({n:p.n,c:+p.c||0,a:+p.a||0,m:modoDe(p),p:+p.p||0})),
+  prods:store.get("prods",[]).map(p=>({n:p.n,c:+p.c||0,a:+p.a||0,m:modoDe(p),p:+p.p||0,d:+p.d||0,f:p.f||"",man:!!p.man})),
+  extra:store.get("extra",0),
+  ult:store.get("ult",null),
   margen:store.get("margen",30),
   dolar:dolar,
   refs:store.get("refs",{dol:{},ipc:null,ipcA:null,uva:null,fecha:""}),
@@ -237,7 +281,13 @@ const $=id=>document.getElementById(id);
 const fm=n=>Number(n).toLocaleString("es-AR",{maximumFractionDigits:0});
 const f2=n=>Number(n).toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2});
 const nomDolar=()=>S.dolar.src==="manual"?"Manual":(DOL.find(d=>d[0]===S.dolar.src)||[0,S.dolar.src])[1];
-function save(){["prods","margen","dolar","refs","red","bk"].forEach(k=>store.set(k,S[k]))}
+function save(){["prods","margen","dolar","refs","red","bk","extra","ult"].forEach(k=>store.set(k,S[k]))}
+const ex=()=>Math.min(Math.max(+S.extra||0,0),90)/100;
+const pct=n=>(Math.round(n*10)/10).toLocaleString("es-AR",{maximumFractionDigits:1}).replace("-","−")+"%";
+function econ(p,pv){const c=costoARS(p);if(c==null||!(c>0)||!(pv>0))return null;const com=pv*ex(),g=pv-com-c;return {c:c,com:com,g:g,m:g/pv*100}}
+const ganTxt=e=>e==null?"":(e.g>=0?"Ganás $"+fm(e.g):'<span class="neg">Perdés $'+fm(-e.g)+"</span>")+" · margen "+pct(e.m);
+function marcar(p,v){p.p=Math.round(v);p.d=S.dolar.v||0;p.f=hoy();const n=precio(p);p.man=n!=null&&Math.abs(p.p-Math.round(n))>=1;S.ult={v:S.dolar.v||0,f:hoy(),src:nomDolar()}}
+const nomAviso=()=>S.dolar.src==="manual"?"que cargaste":nomDolar();
 
 function costoARS(p){
   const usd=p.m==="ars"?0:(p.c||0), ars=p.m==="usd"?0:(p.a||0);
@@ -246,7 +296,7 @@ function costoARS(p){
 }
 function precio(p){
   const c=costoARS(p);if(c==null||!(c>0))return null;
-  const v=c*(1+(S.margen||0)/100),r=+S.red;
+  const v=c*(1+(S.margen||0)/100)/(1-ex()),r=+S.red;
   return r>0?Math.round(v/r)*r:v;
 }
 function estado(p){
@@ -257,28 +307,41 @@ function estado(p){
   if(Math.abs(d)<0.5)return {k:"eq",t:"✓ Precio al día"};
   const pc=Math.abs(d).toFixed(1).replace(".",",");
   const dif="$"+fm(Math.abs(n-p.p));
+  if(p.man&&p.d>0&&Math.abs(p.d-(S.dolar.v||0))<0.01)return {k:"eq",t:"✎ Precio elegido por vos ("+(d>0?"−":"+")+pc+"% vs sugerido)"};
   return d>0?{k:"up",t:"▲ Subilo "+dif+" (+"+pc+"%)"}:{k:"dn",t:"▼ Podés bajarlo "+dif+" (−"+pc+"%)"};
 }
 const costoTxt=p=>p.m==="usd"?"Costo USD "+f2(p.c):p.m==="ars"?"Costo $"+fm(p.a):"Costo USD "+f2(p.c)+" + $"+fm(p.a);
+function costoLargo(p){const c=costoARS(p);if(c==null)return costoTxt(p)+" (falta el dólar)";
+  if(p.m==="ars")return "Costo: $"+fm(p.a);
+  const u="USD "+f2(p.c)+" × $"+f2(S.dolar.v)+(p.m==="both"?" + $"+fm(p.a):"");
+  return "Costo hoy: "+u+" = $"+fm(c)}
 
 function render(){
   $("dval").textContent=S.dolar.v?"$"+f2(S.dolar.v):"—";
   $("dnom").textContent=S.dolar.v?nomDolar()+" · cambiar":"Elegir dólar";
   {const g=+S.margen||0, mr=g>-100?g/(100+g)*100:0;
-   $("ginfo").textContent="Ganancia sobre el costo: con "+String(g).replace(".",",")+"% te queda un margen real del "+mr.toFixed(0)+"% del precio de venta.";}
+   const e=ex(), mr2=g/(100+g)*(1-e)*100;
+   $("ginfo").textContent="Con "+String(g).replace(".",",")+"% de ganancia sobre el costo, tu margen queda en "+pct(e>0?mr2:mr)+" del precio de venta"+(e>0?", ya descontado el "+pct(e*100)+" de comisiones e impuestos.":".");
+   if(document.activeElement!==$("ext"))$("ext").value=S.extra||"";}
   $("dinfo").innerHTML=S.dolar.v?"":'<span class="warn">Sin dato del dólar: tocalo y escribí el valor a mano.</span>';
   if(document.activeElement!==$("mar"))$("mar").value=S.margen;
   $("red").value=String(S.red);
   renderInd();
   const L=$("lista"),T=$("tabs"),A=$("acts");
   if(!S.prods.length){
-    T.hidden=true;A.hidden=true;
+    T.hidden=true;A.hidden=true;$("aviso").hidden=true;
     L.innerHTML='<div class="card empty"><h2>Empecemos</h2><ol><li>Elegí el <b>dólar</b> y tu <b>margen</b> arriba.</li><li>Agregá tus productos con su costo.</li><li>Compartí la lista de precios.</li></ol><button id="e1">+ Agregar mi primer producto</button><br><button id="e2" class="ejbtn">Probar con un ejemplo</button></div>';
     $("e1").onclick=()=>abrirProd(-1);
-    $("e2").onclick=()=>{S.prods.unshift({n:"Ejemplo: auriculares (tocalo para editar o borrar)",c:20,a:0,m:"usd",p:28000});save();render()};
+    $("e2").onclick=()=>{S.prods.unshift({n:"Ejemplo: auriculares (tocalo para editar o borrar)",c:20,a:0,m:"usd",p:38000});save();render()};
     return;
   }
   const cnt={up:0,eq:0,dn:0,na:0};S.prods.forEach(p=>cnt[estado(p).k]++);
+  {const AV=$("aviso"),n=cnt.up+cnt.dn;let h="";
+   if(S.ult&&S.ult.v>0&&S.dolar.v>0){const d=(S.dolar.v/S.ult.v-1)*100;
+     h=Math.abs(d)<0.05?"El dólar "+nomAviso()+" está igual que cuando remarcaste el "+S.ult.f+" ($"+f2(S.dolar.v)+").":"Desde que remarcaste el "+S.ult.f+", el dólar "+nomAviso()+" pasó de $"+f2(S.ult.v)+" a $"+f2(S.dolar.v)+" (<b>"+(d>0?"+":"−")+pct(Math.abs(d))+"</b>).";}
+   if(n)h+=(h?" ":"")+"Tenés <b>"+n+(n>1?" productos":" producto")+"</b> para remarcar.";
+   else if(cnt.eq&&h)h+=" Tus precios están al día.";
+   AV.innerHTML=h;AV.hidden=!h;AV.className="aviso"+(n?"":" ok");}
   const tabs=[["all","Todos ("+S.prods.length+")"],["up","Para remarcar ("+(cnt.up+cnt.dn)+")"],["eq","Al día ("+cnt.eq+")"]];
   const hayComparables=cnt.up+cnt.dn+cnt.eq>0;
   T.hidden=!hayComparables;
@@ -292,15 +355,23 @@ function render(){
     if(filtro==="up"&&!(e.k==="up"||e.k==="dn"))return;
     if(filtro==="eq"&&e.k!=="eq")return;
     shown++;
-    const nu=precio(p);
-    const b=document.createElement("button");b.className="item";
-    b.innerHTML='<div class="r1"><span class="pn"></span><span class="pp"></span></div><div class="r2"><span class="pc"></span><span class="badge"></span></div>';
+    const nu=precio(p), eh=econ(p,p.p), es=econ(p,nu);
+    const b=document.createElement("div");b.className="item";
+    b.innerHTML='<div class="r1"><span class="pn"></span><button class="ed">Editar</button></div><div class="cost"></div>'+
+      '<div class="dos"><div class="blk hoy"><div class="k">Hoy cobrás</div><b></b><small></small></div><div class="blk sug"><div class="k">Sugerido</div><b></b><small></small></div></div>'+
+      '<div class="r2"><span class="badge"></span></div><div class="acts2"></div>';
     b.querySelector(".pn").textContent=p.n;
-    const pp=b.querySelector(".pp");pp.innerHTML="<small>Vendelo a</small><span></span>";pp.lastChild.textContent=nu!=null?"$"+fm(nu):"—";
-    b.querySelector(".pc").textContent=costoTxt(p)+(p.p>0?" · hoy lo cobrás $"+fm(p.p):"");
-    const bd=b.querySelector(".badge");bd.className="badge b-"+e.k;
-    bd.textContent=e.t;
-    b.onclick=()=>abrirProd(i);
+    b.querySelector(".cost").textContent=costoLargo(p);
+    const H=b.querySelector(".hoy"),G=b.querySelector(".sug");
+    if(p.p>0){H.querySelector("b").textContent="$"+fm(p.p);H.querySelector("small").innerHTML=ganTxt(eh)+(p.d>0&&S.dolar.v>0&&Math.abs(p.d-S.dolar.v)>=0.01?'<span class="viejo"><br>Puesto con dólar $'+f2(p.d)+(p.f?" el "+p.f:"")+"</span>":"");}
+    else{H.querySelector("b").textContent="—";H.querySelector("small").textContent="Sin cargar";}
+    G.querySelector("b").textContent=nu!=null?"$"+fm(nu):"—";G.querySelector("small").innerHTML=nu!=null?ganTxt(es):"Falta el dólar";
+    const bd=b.querySelector(".badge");bd.className="badge b-"+e.k;bd.textContent=e.t;
+    const AC=b.querySelector(".acts2");
+    if(nu!=null&&(e.k==="up"||e.k==="dn"||!(p.p>0))){const u=document.createElement("button");u.textContent="✓ Usar sugerido";u.onclick=()=>{marcar(p,nu);save();render()};AC.appendChild(u)}
+    const o=document.createElement("button");o.className="sec";o.textContent=p.p>0?"✎ Puse otro precio":"✎ Cargar precio de hoy";o.onclick=()=>abrirPre(i);AC.appendChild(o);
+    if(AC.children.length===1)AC.classList.add("uno");
+    b.querySelector(".ed").onclick=()=>abrirProd(i);
     L.appendChild(b);
   });
   if(!shown)L.innerHTML='<div class="card hint" style="text-align:center">No hay productos en este filtro.</div>';
@@ -322,6 +393,7 @@ function renderInd(){
 
 /* ---- Ajustes ---- */
 $("mar").oninput=()=>{const v=parseFloat($("mar").value);S.margen=isNaN(v)?0:v;save();render()};
+$("ext").oninput=()=>{const v=parseFloat($("ext").value);S.extra=isNaN(v)?0:Math.min(Math.max(v,0),90);save();render()};
 $("red").onchange=()=>{S.red=+$("red").value;save();render()};
 $("bdol").onclick=()=>{
   const O=$("dopts");O.innerHTML="";
@@ -348,15 +420,26 @@ function vista(){
   const p=leer(),n=precio(p),c=costoARS(p);$("pprev").textContent=n!=null?"$"+fm(n):"—";
   const D=$("pdesg");
   if(n==null||c==null||!(c>0)){D.innerHTML="";return}
-  const g=c*(S.margen||0)/100, r=n-(c+g);
+  D.innerHTML=desglose(p,n);
+}
+function desglose(p,pv){
+  const e=econ(p,pv);if(!e)return "";
   const fila=(a,b)=>"<div><span>"+a+"</span><span>"+b+"</span></div>";
   let h="";
   if(p.m!=="ars"&&p.c>0)h+=fila("Costo USD "+f2(p.c)+" × $"+f2(S.dolar.v),"$"+fm(p.c*S.dolar.v));
   if(p.m!=="usd"&&p.a>0)h+=fila("Costo en pesos","$"+fm(p.a));
-  h+=fila("+ Tu ganancia ("+String(S.margen).replace(".",",")+"%)","$"+fm(g));
-  if(Math.abs(r)>=1)h+=fila("Redondeo",(r>0?"+":"−")+"$"+fm(Math.abs(r)));
-  D.innerHTML=h;
+  if(e.com>0)h+=fila("+ Comisiones e impuestos ("+pct(ex()*100)+")","$"+fm(e.com));
+  h+=fila(e.g>=0?"+ Tu ganancia":"− Perdés","$"+fm(Math.abs(e.g)));
+  h+=fila("<b>Margen sobre el precio</b>","<b>"+pct(e.m)+"</b>");
+  return h;
 }
+let preIdx=-1;
+function abrirPre(i){preIdx=i;const p=S.prods[i];$("prenom").textContent=p.n+" · "+costoLargo(p);$("prein").value=p.p||"";$("preerr").textContent="";prevPre();$("dPre").showModal();$("prein").focus()}
+function prevPre(){const v=m0($("prein").value);$("predesg").innerHTML=v>0?desglose(S.prods[preIdx],v):""}
+$("prein").oninput=prevPre;
+$("precan").onclick=()=>$("dPre").close();
+$("preok").onclick=()=>{const v=m0($("prein").value);if(!(v>0)){$("preerr").textContent="Escribí el precio (mayor a cero).";$("prein").focus();return}marcar(S.prods[preIdx],v);save();$("dPre").close();render()};
+$("dPre").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();$("preok").click()}});
 function setModo(m){
   modo=m;
   document.querySelectorAll("#seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===m)));
@@ -380,6 +463,8 @@ $("pguardar").onclick=()=>{
   const p=leer();
   if(!p.n){$("perr").textContent="Ponele un nombre al producto.";$("pn").focus();return}
   if(!(p.c>0||p.a>0)){$("perr").textContent="Falta el costo (mayor a cero).";return}
+  const ant=editando>=0?S.prods[editando]:null;
+  if(p.p>0){if(ant&&ant.p===p.p){p.d=ant.d||0;p.f=ant.f||"";p.man=!!ant.man}else marcar(p,p.p)}
   if(editando>=0)S.prods[editando]=p;else S.prods.unshift(p);
   save();$("dProd").close();render();
 };
@@ -390,7 +475,7 @@ $("dProd").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==
 $("apt").onclick=()=>{
   const k=S.prods.filter(p=>{const e=estado(p);return e.k==="up"||e.k==="dn"});
   if(!confirm("¿Ya cambiaste los precios en el local? Guardo el precio sugerido como precio de hoy en "+k.length+(k.length>1?" productos.":" producto.")))return;
-  k.forEach(p=>{p.p=Math.round(precio(p))});save();filtro="all";render();$("okl").textContent="Listo: "+k.length+(k.length>1?" productos al día.":" producto al día.")
+  k.forEach(p=>marcar(p,precio(p)));save();filtro="all";render();$("okl").textContent="Listo: "+k.length+(k.length>1?" productos al día.":" producto al día.")
 };
 function texto(){
   return "Lista de precios · "+hoy()+"\n"+S.prods.map(p=>{const n=precio(p);return n==null?null:p.n+": $"+fm(n)}).filter(Boolean).join("\n");
@@ -400,7 +485,7 @@ $("wsp").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(texto
 
 /* ---- Copia de seguridad ---- */
 $("bk").onclick=()=>{
-  const data={app:"remarco",version:2,fecha:new Date().toISOString(),prods:S.prods,margen:S.margen,dolar:S.dolar,red:S.red};
+  const data={app:"remarco",version:2,fecha:new Date().toISOString(),prods:S.prods,margen:S.margen,dolar:S.dolar,red:S.red,extra:S.extra,ult:S.ult};
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}));
   a.download="remarco-copia-"+new Date().toISOString().slice(0,10)+".json";
@@ -416,11 +501,13 @@ $("file").onchange=()=>{
       const d=JSON.parse(r.result);
       if(d.app!=="remarco"||!Array.isArray(d.prods))throw 0;
       if(!confirm("Esto reemplaza lo que tenés ahora por la copia ("+d.prods.length+" productos). ¿Seguimos?"))return;
-      S.prods=d.prods.map(p=>p&&p.n?{n:String(p.n),c:+p.c||0,a:+p.a||0,m:modoDe(p),p:+p.p||0}:null).filter(p=>p&&(p.c>0||p.a>0));
+      S.prods=d.prods.map(p=>p&&p.n?{n:String(p.n),c:+p.c||0,a:+p.a||0,m:modoDe(p),p:+p.p||0,d:+p.d||0,f:p.f?String(p.f):"",man:!!p.man}:null).filter(p=>p&&(p.c>0||p.a>0));
       if(typeof d.margen==="number")S.margen=d.margen;
       if(d.dolar&&d.dolar.v)S.dolar=d.dolar;
       else if(d.mep&&d.mep.v)S.dolar={src:"manual",v:d.mep.v,fecha:d.mep.fecha||""};
       if(d.red!=null)S.red=+d.red;
+      if(typeof d.extra==="number")S.extra=d.extra;
+      if(d.ult&&d.ult.v>0)S.ult={v:+d.ult.v,f:String(d.ult.f||""),src:String(d.ult.src||"")};
       save();render();$("okb").textContent="Copia restaurada.";
     }catch(e){$("okb").textContent="Ese archivo no es una copia de Remarco."}
     $("file").value="";
