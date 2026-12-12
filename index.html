@@ -13,9 +13,9 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.4}
 .wrap{max-width:640px;margin:0 auto;padding:16px 16px 110px}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+header{margin-bottom:12px}
 h1{margin:0;font-size:26px;letter-spacing:-.02em}
-.sub{color:var(--muted);font-size:13px}
+.sub{color:var(--muted);font-size:15px;margin-top:2px}
 h2{margin:0;font-size:17px}
 button,input,select{font:inherit;color:inherit}
 input,select{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;min-height:46px}
@@ -50,7 +50,8 @@ button.danger{background:none;color:var(--warn)}
 .item{display:block;width:100%;text-align:left;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;min-height:0}
 .item .r1{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .item .pn{font-weight:700;font-size:16px;overflow-wrap:anywhere}
-.item .pp{font-size:24px;font-weight:800;color:var(--g2);white-space:nowrap}
+.item .pp{font-size:24px;font-weight:800;color:var(--g2);white-space:nowrap;text-align:right;line-height:1.1}
+.item .pp small{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
 .item .r2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
 .item .pc{font-size:13px;color:var(--muted)}
 .badge{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:4px 10px}
@@ -93,6 +94,9 @@ dialog::backdrop{background:rgba(10,20,14,.45)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .prev{background:var(--soft);border-radius:14px;padding:12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .prev b{font-size:24px;color:var(--g2)}
+.desg{font-size:13px;color:var(--muted);margin:-8px 0 14px;padding:0 4px}
+.desg div{display:flex;justify-content:space-between;gap:8px}
+.ejbtn{margin-top:8px;background:none;color:var(--g);text-decoration:underline;min-height:40px}
 .err{color:var(--warn);font-weight:700;font-size:14px;min-height:20px;margin-bottom:6px}
 .opt{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:var(--soft);color:var(--fg);margin-bottom:8px;border:2px solid transparent}
 .opt.on{border-color:var(--g2);background:#fff}
@@ -106,7 +110,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
 
 <header>
   <h1>Remarco</h1>
-  <span class="sub">Del costo al precio de venta</span>
+  <div class="sub">Comprás en dólares, vendés en pesos: te digo a cuánto vender hoy.</div>
 </header>
 
 <!-- Ajustes: lo que casi siempre se toca -->
@@ -117,15 +121,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
       <button class="val" id="bdol" aria-label="Elegir dólar"><b id="dval">—</b><small id="dnom">Elegir</small></button>
     </div>
     <div>
-      <div class="k">Margen</div>
-      <label class="mar"><input id="mar" type="number" inputmode="decimal" step="0.1" aria-label="Margen en porcentaje"><span>%</span></label>
+      <div class="k">Ganancia</div>
+      <label class="mar"><input id="mar" type="number" inputmode="decimal" step="0.1" aria-label="Ganancia sobre el costo en porcentaje"><span>%</span></label>
     </div>
     <div>
-      <div class="k">Redondeo</div>
-      <select id="red" aria-label="Redondeo"><option value="0">Exacto</option><option value="10">$10</option><option value="100">$100</option><option value="1000">$1.000</option></select>
+      <div class="k">Redondear a</div>
+      <select id="red" aria-label="Redondear a"><option value="0">$1</option><option value="10">$10</option><option value="100">$100</option><option value="1000">$1.000</option></select>
     </div>
   </div>
-  <div class="hint" id="dinfo" style="margin-top:8px"></div>
+  <div class="hint" id="ginfo" style="margin-top:8px"></div>
+  <div class="hint" id="dinfo" style="margin-top:4px"></div>
 </div>
 
 <!-- Lista -->
@@ -160,7 +165,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
   </div>
 </details>
 
-<footer>Precio = (costo USD × dólar + costo $) × (1 + margen) · <a href="https://apps.conurbia.ar" style="color:inherit">Conurbia apps</a></footer>
+<footer>Precio = (costo USD × dólar + costo $) × (1 + ganancia) · <a href="https://apps.conurbia.ar" style="color:inherit">Conurbia apps</a></footer>
 </div>
 
 <button class="fab" id="nuevo">+ Agregar</button>
@@ -198,7 +203,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
     <input id="pp" type="number" inputmode="decimal" step="1" placeholder="Precio actual en pesos">
     <div class="hint" style="margin-top:4px">Sirve para avisarte si hay que remarcarlo.</div>
   </div>
-  <div class="prev"><span>Precio sugerido</span><b id="pprev">—</b></div>
+  <div class="prev"><span>Vendelo a</span><b id="pprev">—</b></div>
+  <div class="desg" id="pdesg"></div>
   <div class="err" id="perr"></div>
   <div class="btns">
     <button class="sec" id="pcancel">Cancelar</button>
@@ -246,17 +252,20 @@ function precio(p){
 function estado(p){
   const n=precio(p);
   if(n==null)return {k:"na",t:"Falta el dólar"};
-  if(!(p.p>0))return {k:"na",t:"Sin precio actual"};
+  if(!(p.p>0))return {k:"na",t:"Cargá a cuánto lo vendés hoy"};
   const d=(n-p.p)/p.p*100;
-  if(Math.abs(d)<0.5)return {k:"eq",t:"Sin cambio"};
+  if(Math.abs(d)<0.5)return {k:"eq",t:"✓ Precio al día"};
   const pc=Math.abs(d).toFixed(1).replace(".",",");
-  return d>0?{k:"up",t:"▲ Remarcar +"+pc+"%"}:{k:"dn",t:"▼ Baja "+pc+"%"};
+  const dif="$"+fm(Math.abs(n-p.p));
+  return d>0?{k:"up",t:"▲ Subilo "+dif+" (+"+pc+"%)"}:{k:"dn",t:"▼ Podés bajarlo "+dif+" (−"+pc+"%)"};
 }
 const costoTxt=p=>p.m==="usd"?"Costo USD "+f2(p.c):p.m==="ars"?"Costo $"+fm(p.a):"Costo USD "+f2(p.c)+" + $"+fm(p.a);
 
 function render(){
   $("dval").textContent=S.dolar.v?"$"+f2(S.dolar.v):"—";
   $("dnom").textContent=S.dolar.v?nomDolar()+" · cambiar":"Elegir dólar";
+  {const g=+S.margen||0, mr=g>-100?g/(100+g)*100:0;
+   $("ginfo").textContent="Ganancia sobre el costo: con "+String(g).replace(".",",")+"% te queda un margen real del "+mr.toFixed(0)+"% del precio de venta.";}
   $("dinfo").innerHTML=S.dolar.v?"":'<span class="warn">Sin dato del dólar: tocalo y escribí el valor a mano.</span>';
   if(document.activeElement!==$("mar"))$("mar").value=S.margen;
   $("red").value=String(S.red);
@@ -264,12 +273,13 @@ function render(){
   const L=$("lista"),T=$("tabs"),A=$("acts");
   if(!S.prods.length){
     T.hidden=true;A.hidden=true;
-    L.innerHTML='<div class="card empty"><h2>Empecemos</h2><ol><li>Elegí el <b>dólar</b> y tu <b>margen</b> arriba.</li><li>Agregá tus productos con su costo.</li><li>Compartí la lista de precios.</li></ol><button id="e1">+ Agregar mi primer producto</button></div>';
+    L.innerHTML='<div class="card empty"><h2>Empecemos</h2><ol><li>Elegí el <b>dólar</b> y tu <b>margen</b> arriba.</li><li>Agregá tus productos con su costo.</li><li>Compartí la lista de precios.</li></ol><button id="e1">+ Agregar mi primer producto</button><br><button id="e2" class="ejbtn">Probar con un ejemplo</button></div>';
     $("e1").onclick=()=>abrirProd(-1);
+    $("e2").onclick=()=>{S.prods.unshift({n:"Ejemplo: auriculares (tocalo para editar o borrar)",c:20,a:0,m:"usd",p:28000});save();render()};
     return;
   }
   const cnt={up:0,eq:0,dn:0,na:0};S.prods.forEach(p=>cnt[estado(p).k]++);
-  const tabs=[["all","Todos ("+S.prods.length+")"],["up","Para remarcar ("+(cnt.up+cnt.dn)+")"],["eq","Sin cambio ("+cnt.eq+")"]];
+  const tabs=[["all","Todos ("+S.prods.length+")"],["up","Para remarcar ("+(cnt.up+cnt.dn)+")"],["eq","Al día ("+cnt.eq+")"]];
   const hayComparables=cnt.up+cnt.dn+cnt.eq>0;
   T.hidden=!hayComparables;
   if(!hayComparables)filtro="all";
@@ -286,10 +296,10 @@ function render(){
     const b=document.createElement("button");b.className="item";
     b.innerHTML='<div class="r1"><span class="pn"></span><span class="pp"></span></div><div class="r2"><span class="pc"></span><span class="badge"></span></div>';
     b.querySelector(".pn").textContent=p.n;
-    b.querySelector(".pp").textContent=nu!=null?"$"+fm(nu):"—";
-    b.querySelector(".pc").textContent=costoTxt(p);
+    const pp=b.querySelector(".pp");pp.innerHTML="<small>Vendelo a</small><span></span>";pp.lastChild.textContent=nu!=null?"$"+fm(nu):"—";
+    b.querySelector(".pc").textContent=costoTxt(p)+(p.p>0?" · hoy lo cobrás $"+fm(p.p):"");
     const bd=b.querySelector(".badge");bd.className="badge b-"+e.k;
-    bd.textContent=e.t+((e.k==="up"||e.k==="dn")?" · antes $"+fm(p.p):"");
+    bd.textContent=e.t;
     b.onclick=()=>abrirProd(i);
     L.appendChild(b);
   });
@@ -297,7 +307,7 @@ function render(){
   A.hidden=false;
   const ap=S.prods.filter(p=>{const e=estado(p);return e.k==="up"||e.k==="dn"}).length;
   $("apt").hidden=!ap;
-  $("apt").textContent="Ya los remarqué: guardar "+ap+(ap>1?" precios como actuales":" precio como actual");
+  $("apt").textContent="✓ Marcar como remarcados ("+ap+")";
 }
 function renderInd(){
   const I=$("ind");I.innerHTML="";
@@ -334,7 +344,19 @@ $("dcerrar").onclick=()=>$("dDol").close();
 /* ---- Producto (alta / edición) ---- */
 const m0=v=>{v=parseFloat(v);return v>0?v:0};
 function leer(){return {n:$("pn").value.trim(),c:m0(modo!=="ars"?$("pc").value:0),a:m0(modo!=="usd"?$("pa").value:0),m:modo,p:m0($("pp").value)}}
-function vista(){const n=precio(leer());$("pprev").textContent=n!=null?"$"+fm(n):"—"}
+function vista(){
+  const p=leer(),n=precio(p),c=costoARS(p);$("pprev").textContent=n!=null?"$"+fm(n):"—";
+  const D=$("pdesg");
+  if(n==null||c==null||!(c>0)){D.innerHTML="";return}
+  const g=c*(S.margen||0)/100, r=n-(c+g);
+  const fila=(a,b)=>"<div><span>"+a+"</span><span>"+b+"</span></div>";
+  let h="";
+  if(p.m!=="ars"&&p.c>0)h+=fila("Costo USD "+f2(p.c)+" × $"+f2(S.dolar.v),"$"+fm(p.c*S.dolar.v));
+  if(p.m!=="usd"&&p.a>0)h+=fila("Costo en pesos","$"+fm(p.a));
+  h+=fila("+ Tu ganancia ("+String(S.margen).replace(".",",")+"%)","$"+fm(g));
+  if(Math.abs(r)>=1)h+=fila("Redondeo",(r>0?"+":"−")+"$"+fm(Math.abs(r)));
+  D.innerHTML=h;
+}
 function setModo(m){
   modo=m;
   document.querySelectorAll("#seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===m)));
@@ -367,8 +389,8 @@ $("dProd").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==
 /* ---- Acciones sobre la lista ---- */
 $("apt").onclick=()=>{
   const k=S.prods.filter(p=>{const e=estado(p);return e.k==="up"||e.k==="dn"});
-  if(!confirm("Tomar el precio sugerido como precio actual de "+k.length+" producto(s)?"))return;
-  k.forEach(p=>{p.p=Math.round(precio(p))});save();filtro="all";render();$("okl").textContent="Listo: "+k.length+" actualizados."
+  if(!confirm("¿Ya cambiaste los precios en el local? Guardo el precio sugerido como precio de hoy en "+k.length+(k.length>1?" productos.":" producto.")))return;
+  k.forEach(p=>{p.p=Math.round(precio(p))});save();filtro="all";render();$("okl").textContent="Listo: "+k.length+(k.length>1?" productos al día.":" producto al día.")
 };
 function texto(){
   return "Lista de precios · "+hoy()+"\n"+S.prods.map(p=>{const n=precio(p);return n==null?null:p.n+": $"+fm(n)}).filter(Boolean).join("\n");
