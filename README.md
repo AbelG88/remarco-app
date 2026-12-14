@@ -8,8 +8,8 @@ Calculadora para remarcar precios en Argentina. Cargás el costo de tus producto
 
 1. Arriba elegís el **dólar** (tocás y elegís MEP, CCL, oficial, blue, etc., o escribís uno propio), la **ganancia sobre el costo** y el **redondeo**.
 2. Tocás **+ Agregar** y cargás el producto: nombre, costo (en dólares, en pesos o en ambos) y, si querés, a cuánto lo vendés hoy.
-3. Cada producto muestra su precio sugerido y un cartel: **▲ Remarcar**, **Sin cambio** o **▼ Baja**. Con los filtros ves solo los que hay que remarcar.
-4. Cuando actualizás los precios, **"Ya los remarqué"** guarda los sugeridos como precios actuales.
+3. Cada producto muestra su costo, el precio de hoy con su ganancia y margen, y un **botón con el precio nuevo**. Lo tocás y queda en la lista para remarcar; si no lo tocás, queda el precio viejo. Con **otro precio** remarcás a un precio tuyo.
+4. Cuando terminás, **Guardar precios** (abajo) guarda todos los que elegiste. **Elegir todos los sugeridos** los marca de una.
 5. **Compartís o copiás la lista** por WhatsApp.
 
 Los **indicadores de referencia** (IPC del último mes, interanual, UVA) son solo informativos: no entran en el cálculo.
